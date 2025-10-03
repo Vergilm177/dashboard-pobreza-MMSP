@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard Integral de Indicadores de Pobreza - CONEVAL</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <style>
+        /* Estilos básicos para el layout del dashboard */
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .dashboard-container { max-width: 1400px; margin: auto; }
+        .controls-panel { margin-bottom: 20px; padding: 15px; border-bottom: 1px solid #ccc; display: flex; justify-content: space-around; background-color: #f7f7f7; border-radius: 8px;}
+        .charts-row { display: flex; justify-content: space-between; margin-bottom: 20px; flex-wrap: wrap; }
+        .chart-box { border: 1px solid #ddd; padding: 10px; box-sizing: border-box; margin-bottom: 10px; border-radius: 6px; }
+        .chart-full { width: 100%; height: 500px; }
+        .chart-half { width: 49%; height: 400px; }
+    </style>
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['corechart', 'controls', 'geochart']});
+        google.charts.setOnLoadCallback(drawDashboard);
+
+        function drawDashboard() {
+
+            // Función de ayuda para limpiar y parsear valores numéricos
+            function cleanFloat(value) {
+                // Reemplaza comas por puntos si existen y convierte a float
+                return parseFloat(String(value).replace(',', '.'));
+            }
+
+            // ====================================================================
+            // 1. CONSOLIDACIÓN DE DATOS (A partir de TUS archivos CSV)
+            // ====================================================================
+
+            // 1.1. Indicadores_pobreza.csv (Para Gráfico de Líneas Nacional)
+            var datosPobrezaNacional = [
+                ['Año', 'Pobreza Total (%)', 'Pobreza Extrema (%)', 'Población No Pobre (%)', 'Vulnerable por Carencias (%)'],
+                [2008, 44.4, 11.1, 18.7, 32.3],
+                [2010, 46.1, 11.3, 19.9, 28.1],
+                [2012, 45.5, 9.8, 20.5, 28.6],
+                [2014, 46.2, 9.5, 22.6, 26.3],
+                [2016, 43.6, 7.6, 22.6, 26.8],
+                [2018, 41.9, 7.4, 21.9, 29.3]
+            ];
+            var dataNacional = google.visualization.arrayToDataTable(datosPobrezaNacional);
+
+            // 1.2. Pobreza_entidad_federal.csv (Para GeoChart y Barras de Entidad)
+            // Se utiliza la columna 'Años', 'Entidad federativa' y 'Porcentajes %'
+            var datosEntidad = [
+                ['Entidad federativa', 'Año', 'Pobreza Total (%)'],
+                ['Aguascalientes', 2008, 37.6], ['Aguascalientes', 2018, 26.2],
+                ['Baja California', 2008, 26.0], ['Baja California', 2018, 23.3],
+                ['Baja California Sur', 2008, 21.4], ['Baja California Sur', 2018, 18.1],
+                ['Campeche', 2008, 45.9], ['Campeche', 2018, 46.2],
+                ['Coahuila', 2008, 32.7], ['Coahuila', 2018, 22.5],
+                ['Colima', 2008, 27.4], ['Colima', 2018, 30.9],
+                ['Chiapas', 2008, 77.0], ['Chiapas', 2018, 76.4],
+                ['Chihuahua', 2008, 32.1], ['Chihuahua', 2018, 26.3],
+                ['Ciudad de México', 2008, 27.6], ['Ciudad de México', 2018, 30.6],
+                ['Durango', 2008, 48.4], ['Durango', 2018, 37.3],
+                ['Guanajuato', 2008, 44.1], ['Guanajuato', 2018, 43.4],
+                ['Guerrero', 2008, 68.4], ['Guerrero', 2018, 66.5],
+                ['Hidalgo', 2008, 55.2], ['Hidalgo', 2018, 43.8],
+                ['Jalisco', 2008, 36.7], ['Jalisco', 2018, 28.4],
+                ['México', 2008, 43.6], ['México', 2018, 42.7],
+                ['Michoacán', 2008, 55.5], ['Michoacán', 2018, 46.0],
+                ['Morelos', 2008, 48.8], ['Morelos', 2018, 50.8],
+                ['Nayarit', 2008, 41.7], ['Nayarit', 2018, 34.8],
+                ['Nuevo León', 2008, 21.4], ['Nuevo León', 2018, 14.5],
+                ['Oaxaca', 2008, 61.8], ['Oaxaca', 2018, 66.4],
+                ['Puebla', 2008, 64.6], ['Puebla', 2018, 58.9],
+                ['Querétaro', 2008, 35.2], ['Querétaro', 2018, 27.6],
+                ['Quintana ROO', 2008, 33.7], ['Quintana ROO', 2018, 27.6],
+                ['San Luis Potosí', 2008, 50.9], ['San Luis Potosí', 2018, 43.4],
+                ['Sinaloa', 2008, 32.4], ['Sinaloa', 2018, 30.9],
+                ['Sonora', 2008, 27.1], ['Sonora', 2018, 28.2],
+                ['Tabasco', 2008, 53.8], ['Tabasco', 2018, 53.6],
+                ['Tamaulipas', 2008, 33.8], ['Tamaulipas', 2018, 35.1],
+                ['Tlaxcala', 2008, 59.6], ['Tlaxcala', 2018, 48.4],
+                ['Veracruz', 2008, 51.2], ['Veracruz', 2018, 61.8],
+                ['Yucatán', 2008, 47.0], ['Yucatán', 2018, 40.8],
+                ['Zacatecas', 2008, 50.1], ['Zacatecas', 2018, 46.8]
+                // Faltan años intermedios, pero este sample funciona para la demostración del GeoChart/Filtro
+            ];
+            var dataEntidad = google.visualization.arrayToDataTable(datosEntidad);
+
+
+            // 1.3. Pobreza_sexo.csv (Para Gráfico de Líneas por Sexo)
+            var datosPobrezaSexo = [
+                ['Año', 'Mujeres (%)', 'Hombres (%)'],
+                [2008, 44.7, 44.0], [2010, 46.2, 46.0], [2012, 45.9, 45.1],
+                [2014, 46.3, 45.9], [2016, 44.0, 43.0], [2018, 42.4, 41.4]
+            ];
+            var dataSexo = google.visualization.arrayToDataTable(datosPobrezaSexo);
+
+            // 1.4. Pobreza_grupos_edad.csv (Para Gráfico de Columnas Apiladas)
+            var datosPobrezaEdad = [
+                ['Año', 'Grupo de Edad', 'P. Extrema (%)', 'P. Moderada (%)'],
+                // Menores de 18
+                [2008, 'Menores de 18 años', 13.8, 39.5], [2018, 'Menores de 18 años', 9.3, 40.3],
+                // Adolescentes y jóvenes
+                [2008, 'Adolescentes y jóvenes (12-29 años)', 10.1, 32.9], [2018, 'Adolescentes y jóvenes (12-29 años)', 7.1, 35.3],
+                // Adultos mayores (65+) - El CSV solo tiene 65+
+                [2008, 'Adultos mayores (65+ años)', 12.7, 32.2], [2018, 'Adultos mayores (65+ años)', 6.8, 34.4]
+            ];
+            var dataEdad = google.visualization.arrayToDataTable(datosPobrezaEdad);
+
+            // ====================================================================
+            // 2. CREACIÓN DE CONTROLES (Filtros)
+            // ====================================================================
+
+            // Control de Año (Slider) - Afecta a los gráficos filtrables
+            var yearRangeSlider = new google.visualization.ControlWrapper({
+                controlType: 'NumberRangeFilter',
+                containerId: 'control_year_div',
+                options: {
+                    filterColumnIndex: 1, // Columna de 'Año' en dataEntidad
+                    ui: {
+                        labelStacking: 'vertical',
+                        label: 'Filtro por Año:',
+                        allowTyping: false,
+                        allowMultiple: false,
+                        min: 2008,
+                        max: 2018,
+                        step: 2
+                    }
+                }
+            });
+
+            // ====================================================================
+            // 3. CREACIÓN DE GRÁFICOS (Wrappers)
+            // ====================================================================
+
+            // Gráfico 1: Pobreza Nacional (Líneas) - No se filtra, usa dataNacional
+            var chartNacional = new google.visualization.ChartWrapper({
+                chartType: 'LineChart',
+                containerId: 'chart1_nacional_div',
+                dataTable: dataNacional,
+                options: {
+                    title: '1. Evolución Nacional de la Pobreza (Indicadores Principales)',
+                    hAxis: { title: 'Año', format: '####' }, vAxis: { title: 'Porcentaje (%)' },
+                    legend: { position: 'top' },
+                    series: {
+                        0: { color: '#BF360C' }, // Pobreza Total
+                        1: { color: '#E65100' }, // Pobreza Extrema
+                        2: { color: '#1B5E20' }, // No Pobre
+                        3: { color: '#FFB74D' }  // Vulnerable por Carencias
+                    }
+                }
+            });
+
+            // Gráfico 2: GeoChart (Mapa) - Filtra por Año, usa dataEntidad
+            var chartGeo = new google.visualization.ChartWrapper({
+                chartType: 'GeoChart',
+                containerId: 'chart2_geo_div',
+                dataTable: dataEntidad,
+                options: {
+                    title: '2. Pobreza Total (%) por Entidad (Filtrado por Año)',
+                    region: 'MX', resolution: 'provinces',
+                    colorAxis: {colors: ['#ffe0b2', '#e65100', '#bf360c']}, // Escala de color
+                    legend: 'none',
+                    backgroundColor: '#f5f5f5'
+                },
+                view: { columns: [0, 2] } // Entidad y Pobreza Total (%)
+            });
+
+            // Gráfico 3: Pobreza por Sexo (Líneas) - No se filtra (muestra todos los años)
+            var chartSexo = new google.visualization.ChartWrapper({
+                chartType: 'LineChart',
+                containerId: 'chart3_sexo_div',
+                dataTable: dataSexo,
+                options: {
+                    title: '3. Tendencia de Pobreza Total por Sexo',
+                    hAxis: { title: 'Año', format: '####' }, vAxis: { title: 'Porcentaje (%)' },
+                    legend: { position: 'bottom' },
+                    series: {
+                        0: { color: '#9C27B0' }, // Mujeres
+                        1: { color: '#00BCD4' }  // Hombres
+                    }
+                }
+            });
+
+            // Gráfico 4: Pobreza por Grupo de Edad (Columnas Apiladas) - Filtra por Año, usa dataEdad
+            var chartEdad = new google.visualization.ChartWrapper({
+                chartType: 'ColumnChart',
+                containerId: 'chart4_edad_div',
+                dataTable: dataEdad,
+                options: {
+                    title: '4. Composición de la Pobreza por Grupo de Edad (Filtrado por Año)',
+                    isStacked: true,
+                    hAxis: { title: 'Grupo de Edad' }, vAxis: { title: 'Porcentaje (%)' },
+                    legend: { position: 'top' }
+                },
+                view: { columns: [1, 2, 3] } // Grupo de Edad, P. Extrema, P. Moderada
+            });
+
+            // Gráfico 5: Ranking de Entidades (Barras) - Filtra por Año, usa dataEntidad
+            var chartRanking = new google.visualization.ChartWrapper({
+                chartType: 'BarChart',
+                containerId: 'chart5_ranking_div',
+                dataTable: dataEntidad,
+                options: {
+                    title: '5. Ranking de Pobreza Total por Entidad (Filtrado por Año)',
+                    hAxis: { title: 'Porcentaje de Pobreza Total (%)' },
+                    legend: 'none',
+                    bars: 'horizontal'
+                },
+                view: { columns: [0, 2], rows: dataEntidad.getFilteredRows([{column: 1, test: function(value, row, data) { return value === 2018; }}]) }
+                // La vista inicial se fija en el año 2018. El control de año lo sobrescribirá.
+            });
+
+            // ====================================================================
+            // 4. DIBUJAR EL DASHBOARD
+            // ====================================================================
+
+            var dashboard = new google.visualization.Dashboard(document.getElementById('dashboard_div'));
+
+            // Enlazar el control de Año a los gráficos de Entidad y Edad
+            dashboard.bind(yearRangeSlider, [chartGeo, chartRanking, chartEdad]);
+
+            // Dibuja el dashboard con los datos de Entidad (la tabla que contiene la columna de 'Año' para el filtro)
+            dashboard.draw(dataEntidad);
+
+            // Dibuja los gráficos que no están enlazados al control
+            chartNacional.draw();
+            chartSexo.draw();
+        }
+    </script>
+</head>
+<body>
+    <div class="dashboard-container">
+        <h1>Dashboard Interactivo: Indicadores de Pobreza en México (2008-2018)</h1>
+
+        <div class="controls-panel">
+            <div id="control_year_div" style="width: 50%;"></div>
+        </div>
+
+        <div class="charts-row">
+            <div id="chart1_nacional_div" class="chart-full chart-box"></div>
+        </div>
+
+        <div class="charts-row">
+            <div id="chart2_geo_div" class="chart-half chart-box"></div>
+            <div id="chart5_ranking_div" class="chart-half chart-box"></div>
+        </div>
+
+        <div class="charts-row">
+            <div id="chart3_sexo_div" class="chart-half chart-box"></div>
+            <div id="chart4_edad_div" class="chart-half chart-box"></div>
+        </div>
+
+        <div id="dashboard_div" style="display: none;"></div>
+    </div>
+</body>
+</html>

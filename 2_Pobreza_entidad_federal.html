@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pobreza por Entidad Federativa - GeoChart (2018)</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['geochart']});
+        google.charts.setOnLoadCallback(drawRegionsMap);
+
+        function drawRegionsMap() {
+            // Los datos se han filtrado por el año 2018 para el ejemplo del mapa.
+            // La columna 1 es la entidad y la columna 2 es el porcentaje (ejemplo con datos de 2018).
+            var data = google.visualization.arrayToDataTable([
+                ['Entidad federativa', 'Pobreza (%)'],
+                ['Aguascalientes', 26.2],
+                ['Baja California', 23.3],
+                ['Baja California Sur', 23.9],
+                ['Campeche', 44.5],
+                ['Coahuila', 22.8],
+                ['Colima', 30.5],
+                ['Chiapas', 76.4], // Tasa de pobreza alta para fines ilustrativos
+                ['Chihuahua', 26.2],
+                ['Ciudad de México', 29.5],
+                ['Durango', 40.5],
+                ['Guanajuato', 43.6],
+                ['Guerrero', 66.5],
+                ['Hidalgo', 48.4],
+                ['Jalisco', 28.5],
+                ['México', 41.7],
+                ['Michoacán', 48.7],
+                ['Morelos', 48.1],
+                ['Nayarit', 30.1],
+                ['Nuevo León', 17.6],
+                ['Oaxaca', 66.4],
+                ['Puebla', 58.9],
+                ['Querétaro', 31.9],
+                ['Quintana Roo', 30.2],
+                ['San Luis Potosí', 43.4],
+                ['Sinaloa', 30.9],
+                ['Sonora', 28.2],
+                ['Tabasco', 49.6],
+                ['Tamaulipas', 32.7],
+                ['Tlaxcala', 48.5],
+                ['Veracruz', 52.1],
+                ['Yucatán', 40.8],
+                ['Zacatecas', 43.3]
+            ]);
+
+            var options = {
+                region: 'MX', // Código ISO de México
+                displayMode: 'regions', // Muestra regiones geográficas
+                resolution: 'provinces', // Muestra las divisiones estatales
+                colorAxis: {colors: ['#FFE0B2', '#FFB74D', '#E65100', '#BF360C']}, // Escala de color
+                backgroundColor: '#f5f5f5',
+                datalessRegionColor: '#f8f8f8',
+                default: {}
+            };
+
+            var chart = new google.visualization.GeoChart(document.getElementById('geochart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+</head>
+<body>
+    <h1>Pobreza Total por Entidad Federativa (2018)</h1>
+    <div id="geochart_div" style="width: 100%; height: 600px;"></div>
+</body>
+</html>

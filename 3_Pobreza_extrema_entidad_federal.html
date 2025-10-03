@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pobreza Extrema por Entidad Federativa - Gráfico de Barras</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+            // Datos de las entidades federativas comparando el porcentaje de Pobreza Extrema entre 2008 y 2018.
+            var data = google.visualization.arrayToDataTable([
+                ['Entidad', '2008 Pobreza Extrema (%)', '2018 Pobreza Extrema (%)'],
+                ['Chiapas', 29.5, 28.2],
+                ['Guerrero', 20.3, 20.8],
+                ['Oaxaca', 20.2, 21.6],
+                ['Puebla', 16.5, 12.3],
+                ['Veracruz', 14.8, 12.2],
+                // Datos de algunas entidades con menor pobreza extrema para comparación
+                ['Aguascalientes', 4.2, 1.2],
+                ['Nuevo León', 2.3, 0.7],
+                ['Baja California', 4.4, 1.5]
+                // Se deben añadir todas las entidades para un análisis completo
+            ]);
+
+            var options = {
+                title: 'Comparación del Porcentaje de Pobreza Extrema (2008 vs 2018)',
+                chartArea: {width: '60%'},
+                hAxis: {
+                    title: 'Porcentaje de Pobreza Extrema (%)',
+                    minValue: 0
+                },
+                vAxis: {
+                    title: 'Entidad Federativa'
+                },
+                bars: 'horizontal' // Muestra las barras de forma horizontal
+            };
+
+            var chart = new google.visualization.BarChart(document.getElementById('bar_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+</head>
+<body>
+    <h1>Pobreza Extrema por Entidad Federativa</h1>
+    <div id="bar_chart_div" style="width: 100%; height: 500px;"></div>
+</body>
+</html>

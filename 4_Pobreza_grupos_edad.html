@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pobreza por Grupos de Edad - Gráfico de Columnas Apiladas</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+            // Datos del año 2018, mostrando la Pobreza Total descompuesta en sus dos componentes.
+            var data = google.visualization.arrayToDataTable([
+                ['Grupo de Edad', 'Pobreza Extrema (%)', 'Pobreza Moderada (%)'],
+                ['Menores de 18 años', 9.3, 40.3], // Total: 49.6%
+                ['Adolescentes y jóvenes (12-29 años)', 7.8, 35.8], // Total: 43.6%
+                ['Adultos (30-59 años)', 6.2, 33.7], // Total: 39.9%
+                ['Adultos mayores (60 años y más)', 6.6, 29.5] // Total: 36.1%
+            ]);
+
+            var options = {
+                title: 'Composición de la Pobreza Total por Grupo de Edad (2018)',
+                isStacked: true, // ¡Clave para que el gráfico sea apilado!
+                legend: { position: 'bottom' },
+                hAxis: {
+                    title: 'Grupos de Edad'
+                },
+                vAxis: {
+                    title: 'Porcentaje de la Población en Pobreza (%)',
+                    minValue: 0
+                }
+            };
+
+            var chart = new google.visualization.ColumnChart(document.getElementById('stacked_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+</head>
+<body>
+    <h1>Composición de la Pobreza por Grupos de Edad</h1>
+    <div id="stacked_chart_div" style="width: 100%; height: 500px;"></div>
+</body>
+</html>

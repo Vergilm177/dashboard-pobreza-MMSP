@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Pobreza por Sexo - Gráfico de Líneas</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+            // Datos filtrados para Pobreza Total (%)
+            var data = google.visualization.arrayToDataTable([
+                ['Año', 'Mujeres (%)', 'Hombres (%)'],
+                [2008, 44.7, 44.0],
+                [2010, 46.2, 46.0],
+                [2012, 45.9, 45.1],
+                [2014, 46.3, 45.9],
+                [2016, 44.0, 43.0],
+                [2018, 42.4, 41.4]
+            ]);
+
+            var options = {
+                title: 'Evolución de la Pobreza Total por Sexo (2008-2018)',
+                legend: { position: 'bottom' },
+                hAxis: {
+                    title: 'Año',
+                    format: '####'
+                },
+                vAxis: {
+                    title: 'Porcentaje de Pobreza Total (%)',
+                    minValue: 40,
+                    maxValue: 48
+                }
+            };
+
+            var chart = new google.visualization.LineChart(document.getElementById('sexo_line_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+</head>
+<body>
+    <h1>Pobreza Total por Sexo</h1>
+    <div id="sexo_line_chart_div" style="width: 100%; height: 500px;"></div>
+</body>
+</html>

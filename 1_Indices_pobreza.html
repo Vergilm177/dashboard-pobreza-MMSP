@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Indicadores Nacionales de Pobreza - Gráfico de Líneas</title>
+    <script type="text/javascript" src="https://www.gstatic.com/charts/loader.js"></script>
+    <script type="text/javascript">
+        google.charts.load('current', {'packages':['corechart']});
+        google.charts.setOnLoadCallback(drawChart);
+
+        function drawChart() {
+            // Los datos se han extraído y simplificado para el ejemplo.
+            // En un entorno real, estos datos deben cargarse dinámicamente desde el CSV.
+            var data = google.visualization.arrayToDataTable([
+                ['Año', 'Pobreza (%)', 'Pobreza Moderada (%)', 'Pobreza Extrema (%)'],
+                [2008, 44.4, 33.3, 11.1],
+                [2010, 46.1, 34.8, 11.3],
+                [2012, 45.5, 35.7, 9.8],
+                [2014, 46.2, 36.6, 9.6],
+                [2016, 43.6, 35.9, 7.7],
+                [2018, 41.9, 34.5, 7.4]
+            ]);
+
+            var options = {
+                title: 'Evolución de la Pobreza a Nivel Nacional (2008-2018)',
+                curveType: 'function',
+                legend: { position: 'bottom' },
+                hAxis: {
+                    title: 'Año',
+                    format: '####' // Formatea el eje X para que muestre el año como entero
+                },
+                vAxis: {
+                    title: 'Porcentaje (%)',
+                    minValue: 0
+                }
+            };
+
+            var chart = new google.visualization.LineChart(document.getElementById('line_chart_div'));
+            chart.draw(data, options);
+        }
+    </script>
+</head>
+<body>
+    <h1>Evolución de Indicadores de Pobreza</h1>
+    <div id="line_chart_div" style="width: 100%; height: 500px;"></div>
+</body>
+</html>
